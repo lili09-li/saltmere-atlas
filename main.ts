@@ -1,16 +1,21 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Saltmere Atlas — make.fun open world entry (Node 22, standard library only).
+// The game is this directory's game/ folder: plain static files a desktop
+// browser loads offline (game/index.html plus its ES modules, no library and
+// no network request). This program hands the entry in: it copies game/ and
+// screenshots/ from beside this file to /output and writes /output/dossier.json,
+// the summary the judge reads, using the vendored make.fun library unchanged.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Saltmere is one continuous 4800x3600 country — pinewood, snowfield,
+// saltmarsh village and terraced fields around a river you cross by boat —
+// with a five-step quest along the ribbon road: talk to Mara, collect the
+// three tide bells, deliver them to the ferryman, row north, and ring the
+// bells at the Wind Gate. Screenshots: 1-vista (title over the village),
+// 2-quest (Tower Bell in the terraces), 3-boat (mid-river crossing),
+// 4-gate (the Wind Gate opening at dusk); the first by name is the cover.
+//
+// Serve it locally with `node serve.ts` from the kit starter, or any static
+// server rooted at game/. Outside the grader's container, MAKEFUN_OUTPUT_DIR
+// stands in for /output:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
