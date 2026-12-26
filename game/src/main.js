@@ -188,7 +188,7 @@ function poseShot(name) {
   for (let i = 0; i < 90; i++) update(1 / 60);
   // Frame each scene so its landmark shares the shot with the player.
   if (name === 'vista') cam = { x: 860, y: 2980 };
-  if (name === 'quest') cam = { x: 4020, y: 2620 };
+  if (name === 'quest') cam = { x: 4020, y: 2520 };
   if (name === 'boat') cam = { x: 2480, y: 1780 };
   if (name === 'gate') cam = { x: 3300, y: 610 };
   if (name === 'vista') state.started = false;

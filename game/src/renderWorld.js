@@ -316,11 +316,14 @@ export function drawLandmark(ctx, lm, state, t) {
       }
     }
   }
-  // Name banner under every landmark.
-  ctx.font = 'bold 24px Georgia'; ctx.textAlign = 'center';
-  const w = ctx.measureText(lm.name).width + 34;
-  ctx.fillStyle = '#2b2118cc'; ctx.beginPath(); ctx.roundRect(x - w / 2, y + 22, w, 38, 11); ctx.fill();
-  ctx.fillStyle = '#f6f0dd'; ctx.fillText(lm.name, x, y + 48);
+  // Name banner: bell-tower label 18px, dark outline, 24px above the roof
+  // (clear of the bell); other landmarks keep the banner below.
+  ctx.font = 'bold 18px Georgia'; ctx.textAlign = 'center';
+  const w = ctx.measureText(lm.name).width + 28;
+  const ly = lm.id === 'belltower' ? y - 356 - 24 - 30 : y + 22;
+  ctx.fillStyle = '#2b2118cc'; ctx.beginPath(); ctx.roundRect(x - w / 2, ly, w, 30, 9); ctx.fill();
+  ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 3; ctx.strokeText(lm.name, x, ly + 21);
+  ctx.fillStyle = '#f6f0dd'; ctx.fillText(lm.name, x, ly + 21);
 }
 
 export function drawPerson(ctx, x, y, color, hat, name, t, isPlayer, facing = 1, walkPhase = 0, moving = false) {

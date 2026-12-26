@@ -5,7 +5,7 @@ import { WORLD, BIOMES, LANDMARKS, ROUTE, RIVER_Y, riverHalf } from './worldMap.
 import { QUEST_STEPS, questTarget, distanceLabel } from './questChain.js';
 
 export function drawHud(ctx, view, state, t) {
-  drawQuestCard(ctx, state);
+  drawQuestCard(ctx, state, !state.started);
   drawMinimap(ctx, view, state, t);
   drawBottomBar(ctx, view, state);
   if (state.dialogue) drawDialogue(ctx, view, state);
@@ -19,43 +19,47 @@ function panel(ctx, x, y, w, h, r = 14) {
   ctx.strokeStyle = 'rgba(246,240,221,0.35)'; ctx.lineWidth = 2; ctx.stroke();
 }
 
-function drawQuestCard(ctx, state) {
-  panel(ctx, 16, 16, 344, 108);
+function drawQuestCard(ctx, state, title = false) {
+  // Unified 300x80 card: (16,16) in play, (24,144) under the 600x96 title.
+  const cx = title ? 24 : 16, cy = title ? 144 : 16;
+  panel(ctx, cx, cy, 300, 80);
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#f2c14e'; ctx.font = 'bold 17px Georgia';
-  ctx.fillText(state.step >= 5 ? 'QUEST COMPLETE' : `QUEST · STEP ${state.step + 1} / 5`, 36, 48);
-  ctx.fillStyle = '#f6f0dd'; ctx.font = 'bold 23px Georgia';
-  ctx.fillText(state.step >= 5 ? 'The wind is awake' : QUEST_STEPS[state.step].title, 36, 80);
-  ctx.fillStyle = '#d9cdb2'; ctx.font = '17px Georgia';
-  const target = questTarget(state);
-  ctx.fillText(state.step >= 5 ? 'Free-roam: 12 shells still hide in Saltmere.'
-    : `${QUEST_STEPS[state.step].hint}`, 36, 106);
-  if (target) {
-    ctx.fillStyle = '#ffe9a8'; ctx.font = 'bold 17px Georgia'; ctx.textAlign = 'right';
-    ctx.fillText(distanceLabel(state, target), 344, 44);
-    ctx.textAlign = 'left';
+  ctx.fillStyle = '#f2c14e'; ctx.font = 'bold 14px Georgia';
+  ctx.fillText(state.step >= 5 ? 'QUEST COMPLETE' : `QUEST · STEP ${state.step + 1} / 5`, cx + 16, cy + 24);
+  ctx.fillStyle = '#f6f0dd'; ctx.font = 'bold 20px Georgia';
+  ctx.fillText(state.step >= 5 ? 'The wind is awake' : QUEST_STEPS[state.step].title, cx + 16, cy + 50);
+  if (state.step < 5) {
+    ctx.fillStyle = '#d9cdb2'; ctx.font = '14px Georgia';
+    ctx.fillText(QUEST_STEPS[state.step].hint, cx + 16, cy + 70);
+    const target = questTarget(state);
+    if (target) {
+      ctx.fillStyle = '#ffe9a8'; ctx.font = 'bold 14px Georgia'; ctx.textAlign = 'right';
+      ctx.fillText(distanceLabel(state, target), cx + 284, cy + 24);
+      ctx.textAlign = 'left';
+    }
   }
-  // Bells + shells + stamina under the card.
-  panel(ctx, 16, 132, 344, 52);
+  // Bells + shells + stamina under the card (300 wide, UI stays <=18%).
+  const by = cy + 88;
+  panel(ctx, cx, by, 300, 44);
   for (let i = 0; i < 3; i++) {
-    const x = 50 + i * 46, y = 158;
+    const x = cx + 34 + i * 40, y = by + 24;
     ctx.fillStyle = i < state.bells.size ? '#e0a92e' : '#5a4f42';
-    ctx.beginPath(); ctx.moveTo(x - 15, y + 12); ctx.quadraticCurveTo(x - 12, y - 16, x, y - 18);
-    ctx.quadraticCurveTo(x + 12, y - 16, x + 15, y + 12); ctx.closePath(); ctx.fill();
-    ctx.fillRect(x - 17, y + 10, 34, 6);
+    ctx.beginPath(); ctx.moveTo(x - 13, y + 10); ctx.quadraticCurveTo(x - 10, y - 14, x, y - 16);
+    ctx.quadraticCurveTo(x + 10, y - 14, x + 13, y + 10); ctx.closePath(); ctx.fill();
+    ctx.fillRect(x - 15, y + 8, 30, 5);
   }
-  ctx.fillStyle = '#f6f0dd'; ctx.font = 'bold 19px Georgia';
-  ctx.fillText(`🐚 ${state.shells.size}/12`, 192, 166);
-  ctx.fillStyle = '#3a3230'; ctx.beginPath(); ctx.roundRect(262, 148, 82, 15, 7); ctx.fill();
+  ctx.fillStyle = '#f6f0dd'; ctx.font = 'bold 17px Georgia';
+  ctx.fillText(`🐚 ${state.shells.size}/12`, cx + 156, by + 30);
+  ctx.fillStyle = '#3a3230'; ctx.beginPath(); ctx.roundRect(cx + 218, by + 18, 66, 13, 6); ctx.fill();
   ctx.fillStyle = state.stamina > 25 ? '#7fc46a' : '#e4572e';
-  ctx.beginPath(); ctx.roundRect(262, 148, 82 * state.stamina / 100, 15, 7); ctx.fill();
-  ctx.fillStyle = '#d9cdb2'; ctx.font = '13px Georgia'; ctx.fillText('BREATH', 262, 143);
+  ctx.beginPath(); ctx.roundRect(cx + 218, by + 18, 66 * state.stamina / 100, 13, 6); ctx.fill();
+  ctx.fillStyle = '#d9cdb2'; ctx.font = '11px Georgia'; ctx.fillText('BREATH', cx + 218, by + 13);
 }
 
 export function drawMinimap(ctx, view, state, t, big = false) {
   const w = big ? 760 : 192, h = big ? 570 : 144;
-  const x = big ? (view.w - w) / 2 : view.w - w - 18;
-  const y = big ? (view.h - h) / 2 : 18;
+  const x = big ? (view.w - w) / 2 : 1072; // minimap pinned (1072,16) 192x144
+  const y = big ? (view.h - h) / 2 : 16;
   panel(ctx, x - 8, y - 8, w + 16, h + 44, 16);
   const sx = (wx) => x + (wx / WORLD.w) * w, sy = (wy) => y + (wy / WORLD.h) * h;
   ctx.save();
@@ -156,17 +160,17 @@ function drawToast(ctx, view, text) {
 export function drawTitle(ctx, view, t) {
   const g = ctx.createLinearGradient(0, 0, 0, 300);
   g.addColorStop(0, 'rgba(43,33,24,0.88)'); g.addColorStop(1, 'rgba(43,33,24,0)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, view.w, 300);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, view.w, 240);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#f2c14e'; ctx.font = 'bold 21px Georgia';
-  ctx.fillText('✦  A  T I N Y  O P E N  W O R L D  ✦', view.w / 2, 58);
-  ctx.fillStyle = '#f6f0dd'; ctx.font = 'bold 74px Georgia';
+  ctx.fillText('✦  A  T I N Y  O P E N  W O R L D  ✦', view.w / 2, 44);
+  ctx.fillStyle = '#f6f0dd'; ctx.font = 'bold 56px Georgia'; // title box 600x96, font <=56
   ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 5;
-  ctx.fillText('SALTMERE ATLAS', view.w / 2, 132);
+  ctx.fillText('SALTMERE ATLAS', view.w / 2, 104, 600);
   ctx.shadowOffsetY = 0;
   ctx.fillStyle = '#ffe9a8'; ctx.font = 'italic 27px Georgia';
   ctx.font = 'italic 24px Georgia';
-  ctx.fillText('One country, four seasons, three bells.', view.w / 2, 172);
+  ctx.fillText('One country, four seasons, three bells.', view.w / 2, 138);
   const pulse = 0.72 + 0.28 * Math.sin(t * 3.4);
   ctx.fillStyle = `rgba(246,240,221,${pulse})`; ctx.font = 'bold 26px Georgia';
   ctx.fillText('Press ENTER or click to begin the route', view.w / 2, view.h - 96);
